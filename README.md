@@ -15,4 +15,4 @@ The package includes minimalist ROS 2 code to demonstrate important ROS 2 concep
  
 ## Author
  
-Addison Sears-Collins
+Ajitesh Singh  Gusain
