@@ -1,39 +1,97 @@
 cmake_minimum_required(VERSION 3.8)
-project(mycobot_description)
-  
-# Check if the compiler being used is GNU's C++ compiler (g++) or Clang.
-# Add compiler flags for all targets that will be defined later in the 
-# CMakeLists file. These flags enable extra warnings to help catch
-# potential issues in the code.
-# Add options to the compilation process
+project(ros2_fundamentals_examples)
+
+# Add compiler flags for extra warnings
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
-  
-# Locate and configure packages required by the project.
+
+# Find dependencies
 find_package(ament_cmake REQUIRED)
-find_package(urdf_tutorial REQUIRED)
-  
-# Copy necessary files to designated locations in the project
-install (
-  DIRECTORY meshes urdf
+find_package(ament_cmake_python REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(rclpy REQUIRED)
+find_package(std_msgs REQUIRED)
+
+set(dependencies
+  rclcpp
+  std_msgs
+)
+
+include_directories(
+  include
+)
+
+# C++ executables
+add_executable(cpp_minimal_publisher src/cpp_minimal_publisher.cpp)
+ament_target_dependencies(cpp_minimal_publisher ${dependencies})
+
+add_executable(cpp_minimal_subscriber src/cpp_minimal_subscriber.cpp)
+ament_target_dependencies(cpp_minimal_subscriber ${dependencies})
+
+# Copy package directories
+install(
+  DIRECTORY ros2_fundamentals_examples
   DESTINATION share/${PROJECT_NAME}
 )
-  
-# Automates the process of setting up linting for the package, which
-# is the process of running tools that analyze the code for potential
-# errors, style issues, and other discrepancies that do not adhere to
-# specified coding standards or best practices.
+
+install(
+  DIRECTORY include/
+  DESTINATION include
+)
+
+# Install C++ executables
+install(
+  TARGETS
+  cpp_minimal_publisher
+  cpp_minimal_subscriber
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+# Install Python modules for import
+ament_python_install_package(${PROJECT_NAME})
+
+# Install Python scripts
+install(
+  PROGRAMS
+  ros2_fundamentals_examples/py_minimal_publisher.py
+  ros2_fundamentals_examples/py_minimal_subscriber.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+
 if(BUILD_TESTING)
+  # Find required test packages
   find_package(ament_lint_auto REQUIRED)
-  # the following line skips the linter which checks for copyrights
-  # comment the line when a copyright and license is added to all source files
-  set(ament_cmake_copyright_FOUND TRUE)
-  # the following line skips cpplint (only works in a git repo)
-  # comment the line when this package is in a git repo and when
-  # a copyright and license is added to all source files
-  set(ament_cmake_cpplint_FOUND TRUE)
-  ament_lint_auto_find_test_dependencies()
+  find_package(ament_cmake_pytest REQUIRED)
+  find_package(ament_cmake_gtest REQUIRED)
+   
+  # Python tests
+  ament_add_pytest_test(minimal_publisher_test test/pytest/test_publisher.py
+    TIMEOUT 60
+  )
+   
+  # C++ tests
+  ament_add_gtest(cpp_minimal_publisher_test
+    test/gtest/test_publisher.cpp
+  )
+   
+  # Add dependencies for the C++ test executable
+  ament_target_dependencies(cpp_minimal_publisher_test
+    ${dependencies}
+  )
+   
+  # Optional: Enable other linting tools
+  #set(ament_cmake_copyright_FOUND TRUE)
+  #set(ament_cmake_cpplint_FOUND TRUE)
+  #ament_lint_auto_find_test_dependencies()
 endif()
-  
+
+
+ament_export_include_directories(include)
+
 ament_package()
+
+
+
+
